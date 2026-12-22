@@ -202,7 +202,7 @@ const CAT=['Coppia','Mente','Corpo','Soldi','Altro'],CAMPI=()=>({
  ev:[['t','Impegno','text'],['d','Giorno','date'],['h','Ora','time',1],['w','Di chi','sel',0,[['n','Noi'],['s',N.s],['e',N.e]]]],
  mat:[['t','Titolo','text'],['u','Link','url',1],['p','Perché lo consigli','area',1],['c','Categoria','sel',0,CAT.map(c=>[c,c])]]});
 const A={
- menu(){open(`<div class="col"><h2 style="font-size:24px">Opzioni</h2><p class="mut">Tocca un messaggio per mettere un cuore, salvarlo o modificarlo.</p><div class="menu"><button data-a="pref">${soloF?'Mostra tutti i messaggi':'Mostra solo i preferiti'}</button><button data-a="esp" data-v="txt">Esporta tutta la chat come testo</button><button data-a="esp" data-v="html">Esporta tutta la chat con le foto</button><button data-a="avvisi">Attiva le notifiche su questo telefono</button><button data-a="pw">Cambia password</button><button data-a="esci">Esci</button></div><p id="esE" role="status"></p>${FINE}</div>`)},
+ menu(){open(`<div class="col"><h2 style="font-size:24px">Opzioni</h2><p class="mut">Tocca un messaggio per mettere un cuore, salvarlo o modificarlo.</p><div class="menu"><button data-a="pref">${soloF?'Mostra tutti i messaggi':'Mostra solo i preferiti'}</button><button data-a="esp" data-v="txt">Esporta tutta la chat come testo</button><button data-a="esp" data-v="html">Esporta tutta la chat con le foto</button><button data-a="installa">Installa l'app sul telefono</button><button data-a="avvisi">Attiva le notifiche su questo telefono</button><button data-a="pw">Cambia password</button><button data-a="esci">Esci</button></div><p id="esE" role="status"></p>${FINE}</div>`)},
  async esp(v){const e=$('esE'),nome='bushy-love-chat-'+iso(new Date())+'.'+v;e.textContent='Preparo il file…';try{const ms=(await tutte('msgs')).map(x=>x.dati),ft={};
   if(v==='html')for(const m of ms.filter(m=>m.file)){const{data}=await sb.storage.from('file').download(m.file);if(data)ft[m.file]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(data)})}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v==='txt'?esportaTxt(ms):esportaHtml(ms,ft)],{type:v==='txt'?'text/plain':'text/html'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);e.textContent='File pronto: '+nome}catch(x){e.textContent='File non creato. Controlla la connessione e riprova.'}},
@@ -277,6 +277,7 @@ $('fTur').addEventListener('change',e=>{const f=e.target.files[0];e.target.value
 $('fMat').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>50*1024*1024){urlo={};$('maE').textContent=`Questo file è di ${Math.round(f.size/1048576)} MB, il massimo è 50. Caricalo su Drive o YouTube e incolla il link.`;return}
  urlo={f};$('maF').textContent=f.name;$('maE').textContent=tipo(f)+' pronto, si carica quando premi Condividi.';if(!val('maT'))$('maT').value=f.name.replace(/\.\w+$/,'')});
 // ---- Dati: ogni elemento è una riga di "voci". Si salva solo ciò che cambia.
+const daMail=location.hash;let invito=/type=(invite|recovery)/.test(daMail);
 const sb=supabase.createClient('https://uokixxfozrpzuvzorwiy.supabase.co','sb_publishable_LUfQ2rbwou6IGZRJyT3aug_uSyY1bg6');
 const LISTE=['msgs','ev','foto','ob','mat','belle','mig','inti','ai','salv'],PAG=300;
 let pronta=false,salvati=new Map(),limite=0,altri=false,corsa=null,ancora=false,canale=null,ritardo=0;
@@ -321,16 +322,27 @@ const iscrivi=async()=>{const g=await navigator.serviceWorker.ready;let i=await 
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 // ---- Accesso
 const pagina=h=>{$('nav').hidden=true;$('v').className='';$('v').innerHTML=h};
-const login=()=>pagina(`<form class="col" data-f="entra" style="max-width:340px;margin:12vh auto 0"><h2>Bentornati</h2><label>Email<input id="loM" type="email" required autocomplete="username"></label><label>Password<input id="loP" type="password" required autocomplete="current-password"></label><p id="loE" role="status"></p><button class="btn">Entra</button></form>`);
-const apri=async()=>{const{data:{session:s}}=await sb.auth.getSession();if(!s)return login();pagina('<p class="mut" style="text-align:center;margin-top:30vh">Carico…</p>');
+const occhio='<button type="button" class="who" data-a="vedi" style="justify-self:start">Mostra password</button>';
+const login=()=>pagina(`<form class="col" data-f="entra" style="max-width:340px;margin:12vh auto 0"><h2>Bentornati</h2><label>Email<input id="loM" type="email" required autocomplete="username"></label><label>Password<input id="loP" type="password" required autocomplete="current-password"></label>${occhio}<p id="loE" role="status">${/error/.test(daMail)?'Il link della mail è scaduto o già usato.':''}</p><button class="btn">Entra</button><p class="mut">Lo fai una volta sola: poi resti dentro.</p></form>`);
+const scegli=()=>pagina(`<form class="col" data-f="nuova" style="max-width:340px;margin:12vh auto 0"><h2>Benvenuta in Bushy Love</h2><label>Scegli la tua password, almeno 8 caratteri<input id="loP" type="password" minlength="8" required autocomplete="new-password"></label>${occhio}<p id="loE" role="status"></p><button class="btn">Entra</button><p class="mut">La userai solo se esci o cambi telefono.</p></form>`);
+const apri=async()=>{const{data:{session:s}}=await sb.auth.getSession();if(!s)return login();if(invito)return scegli();pagina('<p class="mut" style="text-align:center;margin-top:30vh">Carico…</p>');
  try{const m=await dbq(sb.from('membri').select('user_id,ruolo,nome')),io=m.find(x=>x.user_id===s.user.id);
   if(!io)return pagina('<div class="col" style="margin-top:20vh"><h2>Accesso non attivo</h2><p>Questo account non è ancora collegato all\'app.</p><button class="btn" data-a="esci">Esci</button></div>');
   N.s='Lui';N.e='Lei';for(const x of m)N[x.ruolo]=x.nome;const o=new Date();mese=new Date(o.getFullYear(),o.getMonth(),1);
   S={me:io.ruolo,anno:o.getFullYear()+(o.getMonth()>10?1:0),turni:{}};for(const l of LISTE)S[l]=[];try{S.rec=JSON.parse(localStorage.getItem('emoji'))||{}}catch(e){}
-  salvati=new Map();limite=0;for(const r of await tutte())ricevi(r);await caricaMsg();aiW=S.me;pronta=true;$('nav').hidden=false;draw(1);ascolta();
+  salvati=new Map();limite=0;for(const r of await tutte())ricevi(r);await caricaMsg();aiW=S.me;pronta=true;$('nav').hidden=false;draw(1);ascolta();proponi();
   if(window.Notification?.permission==='granted')iscrivi().catch(()=>{})
  }catch(e){pagina('<div class="col" style="margin-top:20vh"><h2>Non riesco a collegarmi</h2><p>Controlla la connessione e riprova.</p><button class="btn" data-a="riprovaAvvio">Riprova</button></div>')}};
 A.riprovaAvvio=()=>apri();
+A.vedi=(v,b)=>{const p=$('loP'),m=p.type==='password';p.type=m?'text':'password';b.textContent=m?'Nascondi password':'Mostra password'};
+F.nuova=async f=>{const b=f.querySelector('.btn');b.disabled=true;const{error}=await sb.auth.updateUser({password:$('loP').value});if(error){b.disabled=false;$('loE').textContent='Password non accettata: scegline una diversa e più lunga.';return}invito=false;history.replaceState(null,'',location.pathname);apri()};
+// ---- Installazione sul telefono
+let chiedeInst=null;const dentro=()=>matchMedia('(display-mode: standalone)').matches;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();chiedeInst=e;proponi()});
+addEventListener('appinstalled',()=>{chiedeInst=null;if($('sh').open)close()});
+const proponi=()=>{if(!pronta||!chiedeInst||dentro()||$('sh').open)return;try{if(localStorage.getItem('inst'))return;localStorage.setItem('inst','1')}catch(e){}A.installa()};
+A.installa=()=>open(`<div class="col"><h2 style="font-size:24px">Bushy Love sul telefono</h2>${dentro()?'<p>È già installata.</p>':chiedeInst?'<p>Si apre dall\'icona come le altre app e resti sempre dentro, senza rimettere email e password.</p><button class="btn" data-a="instOra">Installa</button>':'<p>Apri questa pagina in Chrome, tocca i tre puntini in alto e scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p>'}${FINE}</div>`);
+A.instOra=async()=>{const e=chiedeInst;chiedeInst=null;close();await e?.prompt()};
 apri();
 }
 </script></body></html>

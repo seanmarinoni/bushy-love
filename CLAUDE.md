@@ -28,7 +28,7 @@ Ogni push su `main` va online da solo con GitHub Pages in un paio di minuti.
 - **Ricordi**: album con una descrizione facoltativa a testa.
 
 ## Dati (Supabase, progetto indicato in `index.html`)
-- `voci(id, tipo, dati jsonb, creato, aggiornato, da)`: ogni elemento è una riga, con id `tipo-<id>`. Tipi: msgs, turni, ev, foto, ob, mat, belle, mig, inti, salv, letto, gif. Restano righe di tipo `ai` del vecchio Dialogo: l'app le ignora, non vanno cancellate senza una richiesta esplicita. Un tipo nuovo va aggiunto al vincolo `voci_tipo_check` e a `LISTE`.
+- `voci(id, tipo, dati jsonb, creato, aggiornato, da)`: ogni elemento è una riga, con id `tipo-<id>`. Tipi: msgs, turni, ev, foto, ob, mat, belle, mig, inti, salv, letto, gif. Il tipo `ai` era del vecchio Dialogo: righe cancellate su richiesta, l'app lo ignora. Un tipo nuovo va aggiunto al vincolo `voci_tipo_check` e a `LISTE`.
 - `membri(user_id, ruolo s|e, nome)`: chi può entrare. `iscrizioni_push`: telefoni con notifiche. `config_server`: solo server.
 - Accesso ai soli membri con RLS (`privato.e_membro()`). Il trigger `privato.turni_propri()` lascia cambiare a ognuno solo la propria metà di un turno.
 - File nell'archivio privato `file`, mostrati con indirizzi temporanei (`data-file`).

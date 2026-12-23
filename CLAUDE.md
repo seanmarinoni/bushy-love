@@ -21,7 +21,7 @@ Ogni push su `main` va online da solo con GitHub Pages in un paio di minuti.
 - Scartati: chiamate, vocali, turni automatici, promemoria, copertura di foto e GIF, collegamento a conti veri, lettura dei turni da foto (provata, non affidabile), catalogo di GIF per adulti.
 
 ## Pagine
-- **Chat**: testo, emoji, foto, fotocamera, GIF (raccolta "Le nostre", 30 animazioni "Pronte"), risposte, reazioni, spunte, preferiti, esportazione. Ultimi 300 messaggi, gli altri a richiesta.
+- **Chat**: testo, emoji, foto, fotocamera, GIF (raccolta "Le nostre", 30 animazioni "Pronte"), risposte, reazioni, spunte, preferiti, copia, link apribili, foto ingrandibili, esportazione. Se si è in fondo si resta in fondo (`fondo`), altrimenti compare "Nuovo messaggio". Fotocamera fuori dalla casella; mentre si scrive, più, GIF e fotocamera si nascondono (`compri`). Ultimi 300 messaggi, gli altri a richiesta.
 - **Noi**: "Mi è piaciuto", "Vorrei di più", "Mi ha pesato"; "Ti ho letto", "Ne abbiamo parlato"; proposta del primo giorno libero insieme; Dialogo con l'AI (personale o in due); Intimità con commenti.
 - **Calendario**: turni (1, 2, 3 per `s`; M, P per `e`; L libero; ? non lo so) e impegni. Nei dati mattino e pomeriggio sono sempre `1` e `2`, libero è `R` (i vecchi `F` valgono uguale).
 - **Crescita**: obiettivi per anno (3 a testa e 3 insieme) con passi e "Proponi i passi"; due salvadanai virtuali, quello d'investimento ha Versa, Guadagno, Perdita; materiali.

@@ -32,14 +32,18 @@ with sync_playwright() as p:
     print('ob',s.evaluate("Object.values(JSON.parse(localStorage.DB)).filter(x=>x.tipo==='ob').length"))
     s.click('[aria-label=Indietro]');s.click('.vai[data-v=sal]');s.click('main .btn');s.fill('#saT','Casa');s.fill('#saM','3000');s.click('dialog .btn >> text=/^Salva$/');s.click('.salv >> text=Aggiungi');s.fill('#mvC','100');s.click('dialog .btn >> text=/^Salva$/')
     e.click('[aria-label=Indietro]');e.click('.vai[data-v=sal]');e.wait_for_selector('text=100 €')
-    s.click('nav [data-v=noi]');s.click('.vai[data-v=ai]');s.click('[data-v=n]');s.evaluate('window.NOKEY=1');s.click('[data-a=idea]');s.wait_for_selector('text=manca la chiave');s.evaluate('window.NOKEY=0');s.click('[data-a=riprova]');s.wait_for_selector('text=Ti ascolto.')
-    e.click('nav [data-v=noi]');e.click('.vai[data-v=ai]');e.click('[data-v=n]');e.wait_for_selector('text=Ti ascolto.');e.screenshot(path='s3.png')
+    s.click('nav [data-v=noi]');s.click('.duo [data-v=ai]');s.click('[data-v=n]');s.evaluate('window.NOKEY=1');s.click('[data-a=idea]');s.wait_for_selector('text=manca la chiave');s.evaluate('window.NOKEY=0');s.click('[data-a=riprova]');s.wait_for_selector('text=Ti ascolto.')
+    e.click('nav [data-v=noi]');e.click('.duo [data-v=ai]');e.click('[data-v=n]');e.wait_for_selector('text=Ti ascolto.');e.screenshot(path='s3.png')
     s.click('nav [data-v=cre]');s.click('.vai[data-v=mat]');s.click('[aria-label="Condividi qualcosa"]');s.set_input_files('#fMat',{'name':'v.mp4','mimeType':'video/mp4','buffer':b'0'*50});s.click('dialog .btn >> text=/^Condividi$/');s.click('[data-a=apri]');s.wait_for_selector('video[src]')
     e.click('nav [data-v=cal]');s.click('nav [data-v=cal]');s.click('text=Inserisci o cambia i miei turni');s.click('.cod [data-v="2"]');s.click('.d:not(.fu) >> nth=5');s.click('text=Ho finito');s.click('.d:not(.fu) >> nth=5');assert s.locator('[data-w=e]').count()==0;s.click('dialog >> text=Chiudi');e.click('[aria-label="Mese dopo"]');e.click('.d:not(.fu) >> nth=5');e.click('[data-w=e][data-c="1"]');e.click('dialog >> text=Chiudi');e.click('[aria-label="Mese prima"]')
     e.click('[aria-label="Mese dopo"]');e.wait_for_selector('.d .t .e >> text=M');print('turni',e.locator('.d .t i').count())
     e.click('[data-v=imp]');e.fill('#imT','mezza');s.click('[data-v=imp]');s.fill('#imT','Cena');s.click('main .btn');e.wait_for_selector('text=Cena');print('campo',e.input_value('#imT'))
     s.click('main .mat');s.click('dialog >> text=Elimina');s.click('dialog >> text=Tocca ancora');e.wait_for_selector('text=Nessun impegno in arrivo')
     s.click('nav [data-v=noi]');e.click('nav [data-v=noi]');s.click('[data-a=nnoi]');s.fill('#noT','Il caffè');s.click('dialog .btn >> text=Scrivi');e.wait_for_selector('text=Il caffè')
+    for x,y,k in((s,e,'vorrei'),(e,s,'peso')):
+        x.click('[data-a=nnoi]');x.click(f'dialog [data-v={k}]');x.fill('#noT','Prova '+k);x.click('dialog .btn >> text=/^Scrivi$/');y.wait_for_selector('.num');assert x.locator('.num').count()==0
+        y.click(f'main .seg [data-v={k}]');y.wait_for_selector('.num',state='detached');x.wait_for_selector('text=ha letto');assert y.locator('text=Ti ho letto').count()==0
+    s.reload();s.wait_for_selector('#msg');s.click('nav [data-v=noi]');s.wait_for_timeout(200);print('numerini rimasti',s.locator('.num').count())
     s.click('nav [data-v=ric]');e.click('nav [data-v=ric]');s.click('[aria-label="Aggiungi foto"]');s.set_input_files('#fFoto','f.jpg');s.fill('#desc','Noi');s.click('dialog .btn >> text=Salva');e.wait_for_selector('.foto img[src]');e.wait_for_selector('text=Noi >> nth=1')
     c2=b.new_context(viewport={'width':390,'height':780},service_workers='block');c2.route('**/supabase.js',lambda r:r.fulfill(body=mock,content_type='text/javascript'))
     i=c2.new_page();i.on('pageerror',lambda e:er.append(str(e)));i.add_init_script("sessionStorage.IN=1");i.goto('http://127.0.0.1:8123/?u=2#access_token=x&type=invite');i.fill('#loP','lungalunga');i.click('[data-a=vedi]');i.screenshot(path='s3.png');i.click('text=Entra >> nth=-1');i.wait_for_selector('#msg');print('invito ok',i.url)
